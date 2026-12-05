@@ -238,6 +238,11 @@
 #define HAVE_BUILTIN_LANGUAGE_ONLY
 /* Disk-only database with reduced buffers. */
 #define HAVE_TAGCACHE
+/* Album art from .bmp files only (<track>[.WxH].bmp, cover.bmp...): no
+ * HAVE_JPEG, whose decoder reserves 38 KiB + struct jpeg per image in the
+ * 64 KiB audio buffer. A 70x70 bitmap costs about 10 KiB there. Embedded
+ * (ID3 APIC) JPEG art is skipped. */
+#define HAVE_ALBUMART
 #define TAGCACHE_LOWMEM
 #define HAVE_NO_VOICE /* no voice files: compile out talk/voice (frees RAM) */
 #define HAVE_NO_SOFTLOCK /* keymap has no key-lock action: hide its settings */
