@@ -36,9 +36,24 @@ $(BUILDDIR)/lang/lang_core.o: $(BUILDDIR)/lang/lang.h $(BUILDDIR)/lang/lang_core
 # instead we pretend that genlang create lang_core.c and that lang.c depends from lang.h
 # it will work fine as long as one never manually removes lang.c and not lang.h, and it will avoid
 # race conditions such as running genlang twice or worse in parallel with other things!
-$(BUILDDIR)/lang/lang.h: $(APPSDIR)/lang/$(ENGLISH).lang $(BUILDDIR)/apps/genlang-features $(TOOLSDIR)/genlang
+# BUILTIN_LANG: with HAVE_BUILTIN_LANGUAGE_ONLY, the language compiled in
+# (default english). Another language gets english.lang's IDs, the
+# translation's strings, and an English table for lookups by English name
+# (skins, database menus, hotkeys). BUILTIN_LANG_FONT: the default UI font
+# for it, e.g. one with the script's glyphs.
+BUILTIN_LANG ?= $(ENGLISH)
+BUILTIN_LANG_FONT ?=
+$(BUILDDIR)/lang/lang.h: $(APPSDIR)/lang/$(ENGLISH).lang $(APPSDIR)/lang/$(BUILTIN_LANG).lang $(BUILDDIR)/apps/genlang-features $(TOOLSDIR)/genlang $(TOOLSDIR)/merge_builtin_lang.py
 	$(call PRINTS,GEN lang.h)
+	$(SILENT)mkdir -p $(BUILDDIR)/lang
 	$(SILENT)$(TOOLSDIR)/genlang -e=$(APPSDIR)/lang/$(ENGLISH).lang -p=$(BUILDDIR)/lang -t=$(MODELNAME):`cat $(BUILDDIR)/apps/genlang-features` $<
+ifneq ($(BUILTIN_LANG),$(ENGLISH))
+	$(call PRINTS,GEN lang_core.c ($(BUILTIN_LANG)))
+	$(SILENT)mkdir -p $(BUILDDIR)/lang/builtin
+	$(SILENT)$(TOOLSDIR)/updatelang $(APPSDIR)/lang/$(ENGLISH).lang $(APPSDIR)/lang/$(BUILTIN_LANG).lang $(BUILDDIR)/lang/builtin/$(BUILTIN_LANG).lang
+	$(SILENT)$(TOOLSDIR)/genlang -e=$(APPSDIR)/lang/$(ENGLISH).lang -p=$(BUILDDIR)/lang/builtin -t=$(MODELNAME):`cat $(BUILDDIR)/apps/genlang-features` $(BUILDDIR)/lang/builtin/$(BUILTIN_LANG).lang
+	$(SILENT)python3 $(TOOLSDIR)/merge_builtin_lang.py $(BUILDDIR)/lang $(BUILDDIR)/lang/builtin "$(BUILTIN_LANG_FONT)" || { rm -f $@; false; }
+endif
 $(BUILDDIR)/lang/lang_core.c: $(BUILDDIR)/lang/lang.h $(TOOLSDIR)/genlang
 
 $(BUILDDIR)/lang_enum.h: $(BUILDDIR)/lang/lang.h $(TOOLSDIR)/genlang

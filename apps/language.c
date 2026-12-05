@@ -140,10 +140,18 @@ int lang_core_load(const char *filename)
 }
 
 #ifdef HAVE_BUILTIN_LANGUAGE_ONLY
+/* A translated built-in language brings an English table (lang.h) for
+ * the lookups by English name; english itself is its own table. */
+#ifdef LANG_HAVE_ENGLISH_TABLE
+#define english_strings language_strings_english
+#else
+#define english_strings language_strings
+#endif
+
 int lang_english_to_id(const char *english)
 {
     for (int i = 0; i < LANG_LAST_INDEX_IN_ARRAY; i++)
-        if (!strcmp((const char *)language_strings[i], english))
+        if (!strcmp((const char *)english_strings[i], english))
             return i;
     return -1;
 }
@@ -151,7 +159,7 @@ int lang_english_to_id(const char *english)
 const char * lang_id_to_english(int lang_id)
 {
     if (lang_id >= 0 && lang_id < LANG_LAST_INDEX_IN_ARRAY)
-        return str(lang_id);
+        return (const char *)english_strings[lang_id];
     return ""; /* Not found */
 }
 #else

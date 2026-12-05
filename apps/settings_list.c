@@ -371,6 +371,10 @@ static const char graphic_numeric[] = "graphic,numeric";
 #define MIN_GLYPHS 50
 #define MAX_GLYPHS 65540
 
+/* a built-in translation names a font with its glyphs (apps/lang/lang.make) */
+#if !defined(DEFAULT_FONTNAME) && defined(LANG_BUILTIN_FONTNAME)
+#define DEFAULT_FONTNAME LANG_BUILTIN_FONTNAME
+#endif
 #ifndef DEFAULT_FONTNAME
 /* ugly expansion needed */
 #define _EXPAND2(x) #x
